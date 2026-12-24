@@ -41,13 +41,14 @@ section{box-shadow:0 6px 20px rgba(80,20,50,.07)}
 .box button.main{width:100%;margin-top:18px;padding:13px;border:0;background:var(--grad);color:#fff;border-radius:12px}
 .link{border:0;padding:8px 0;font-size:14px}.links{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;margin-top:8px}
 .pwrap{position:relative}.pwrap input{padding-right:50px}.pwrap button{position:absolute;right:2px;top:50%;transform:translateY(-50%);margin-top:1.5px;border:0;padding:10px 11px;line-height:0;color:var(--mute)}
+#toreg{display:none!important}
 #amsg{margin-top:12px;font-size:14px;color:var(--warn)}
 @media (min-width:860px){#auth{grid-template-columns:1.1fr 1fr}.box{margin:auto;align-self:center}}
 </style></head><body>
 <div id="auth">
 <div class="hero"><div class="logo">🪷</div><h1>Teratai</h1><p>Laporan dinas tiap shift, rapi dan cepat.</p></div>
 <form class="box" id="form" novalidate>
-<h2 id="atitle">Masuk</h2><p id="asub">Gunakan email petugas Anda.</p>
+<h2 id="atitle">Masuk</h2><p id="asub">Gunakan akun yang diberikan admin ruangan.</p>
 <label>Email<input id="email" type="email" autocomplete="username"></label>
 <div id="pwbox"><label for="pw">Kata sandi</label><div class="pwrap"><input id="pw" type="password" autocomplete="current-password">
 <button type="button" id="eye" aria-label="Tampilkan kata sandi" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M4 4l16 16" style="display:none"/></svg></button></div></div>
@@ -238,7 +239,7 @@ $('csv').onclick=()=>{const t='\ufeff'+[HEAD,...rows].map(x=>x.map(c=>'"'+aman(c
 $('rdrive').onclick=()=>{if(!C.driveUrl)return say('Drive ruangan belum diatur.');say('Menyimpan rekap…');toDrive({jenis:'rekap',bulan:rmonth,baris:[HEAD,...rows]},'Rekap tersimpan di Drive ruangan.')};
 let mode='login';
 const tell=t=>$('amsg').textContent=t;
-function setMode(m){mode=m;tell('');const t={login:['Masuk','Gunakan email petugas Anda.','Masuk'],reg:['Buat akun','Email harus sudah didaftarkan admin ruangan.','Daftar'],forgot:['Lupa kata sandi','Kami kirim tautan untuk membuat kata sandi baru.','Kirim tautan']}[m];
+function setMode(m){mode=m;tell('');const t={login:['Masuk','Gunakan akun yang diberikan admin ruangan.','Masuk'],reg:['Buat akun','Email harus sudah didaftarkan admin ruangan.','Daftar'],forgot:['Lupa kata sandi','Kami kirim tautan untuk membuat kata sandi baru.','Kirim tautan']}[m];
  $('atitle').textContent=t[0];$('asub').textContent=t[1];$('go').textContent=t[2];$('pwbox').hidden=m==='forgot';
  $('pw').autocomplete=m==='reg'?'new-password':'current-password';$('toreg').hidden=$('toforgot').hidden=m!=='login';$('tologin').hidden=m==='login'}
 $('toreg').onclick=()=>setMode('reg');$('toforgot').onclick=()=>setMode('forgot');$('tologin').onclick=()=>setMode('login');
@@ -251,7 +252,7 @@ $('form').onsubmit=async e=>{e.preventDefault();if(!A)return tell('Aplikasi belu
  $('go').disabled=true;
  try{if(mode==='forgot'){await A.sendPasswordResetEmail(AU,email);tell('Jika email terdaftar, tautan sudah dikirim. Cek juga folder spam.')}
   else if(mode==='reg'){const c=await A.createUserWithEmailAndPassword(AU,email,pw);await A.sendEmailVerification(c.user);setMode('login');menunggu(email)}
-  else{const c=await A.signInWithEmailAndPassword(AU,email,pw);if(!c.user.emailVerified){await A.sendEmailVerification(c.user).catch(()=>{});menunggu(email)}}}
+  else{await A.signInWithEmailAndPassword(AU,email,pw)}}
  catch(x){tell(ERR[x.code]||'Gagal. Coba lagi.')}
  $('go').disabled=false};
 let jeda;
@@ -266,6 +267,6 @@ $('out_').onclick=()=>A.signOut(AU);
 if(C.firebase?.apiKey){const v='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
  const [app,auth,fs]=await Promise.all(['app','auth','firestore'].map(n=>import(v+n+'.js')));
  A=auth;F=fs;const fb=app.initializeApp(C.firebase);AU=A.getAuth(fb);AU.languageCode='id';DB=F.getFirestore(fb);
- A.onAuthStateChanged(AU,u=>{clearInterval(jeda);if(u&&!u.emailVerified)pantau(u);if(u&&u.emailVerified)enter(u);else{unsub?.();unsub=null;if(user){localStorage.removeItem('teratai-draft');user=null;$('walink').hidden=true}show(false)}})}
+ A.onAuthStateChanged(AU,u=>{clearInterval(jeda);if(u)enter(u);else{unsub?.();unsub=null;if(user){localStorage.removeItem('teratai-draft');user=null;$('walink').hidden=true}show(false)}})}
 else tell('Aplikasi belum diatur. Isi config.js sesuai panduan.');
 </script></body></html>
