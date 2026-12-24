@@ -51,13 +51,15 @@ section{box-shadow:0 6px 20px rgba(80,20,50,.07)}
 details.pas{padding-top:0;padding-bottom:0}details.pas summary{list-style:none;cursor:pointer;padding:10px 26px 10px 0;position:relative}details.pas summary::-webkit-details-marker{display:none}details.pas summary b{display:block;overflow-wrap:anywhere}details.pas summary small{color:var(--mute)}details.pas summary::after{content:'▾';position:absolute;right:2px;top:50%;transform:translateY(-50%);color:var(--acc)}details.pas[open] summary::after{content:'▴'}details.pas[open]{padding-bottom:10px}
 body.nl .bar{padding-bottom:calc(72px + env(safe-area-inset-bottom))}body.nl{padding-bottom:150px}
 h3{font-size:15px;margin:14px 0 8px}input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;width:100%;max-width:100%;min-height:44px}
+.top{flex-wrap:wrap}#tema,.top #tema{width:auto;height:44px;border-radius:999px;padding:0 18px;font-size:15px;font-weight:700;background:#fff;color:#7d1f4b;border:2px solid #7d1f4b;box-shadow:0 2px 10px #0004;white-space:nowrap}.top #tema{order:9;width:100%;margin:10px 0 0;border-color:#fff}
 </style></head><body>
 <button type="button" id="tema"></button>
 <script>
 (function(){
 var h=document.documentElement,b=document.getElementById('tema'),m=matchMedia('(prefers-color-scheme:dark)');
 function gelap(){var t=h.getAttribute('data-theme');return t?t=='dark':m.matches}
-function ikon(){b.textContent=gelap()?'\u2600\uFE0F':'\uD83C\uDF19';b.setAttribute('aria-label',gelap()?'Ganti ke terang':'Ganti ke gelap')}
+function ikon(){b.textContent=gelap()?'\u2600\uFE0F Mode terang':'\uD83C\uDF19 Mode gelap';b.setAttribute('aria-label',gelap()?'Ganti ke terang':'Ganti ke gelap')}
 try{var t=localStorage.getItem('tema');if(t)h.setAttribute('data-theme',t)}catch(e){}
 b.onclick=function(){var t=gelap()?'light':'dark';h.setAttribute('data-theme',t);try{localStorage.setItem('tema',t)}catch(e){}ikon()};
 m.addEventListener('change',ikon);ikon();
@@ -66,7 +68,7 @@ document.addEventListener('DOMContentLoaded',function(){new MutationObserver(let
 })();
 </script>
 <div id="auth">
-<div class="hero"><div class="logo">🪷</div><h1>Teratai</h1><p>Laporan dinas tiap shift, rapi dan cepat.</p></div>
+<div class="hero"><div class="logo">🪷</div><h1>Teratai</h1><p>Laporan dinas tiap shift.</p></div>
 <form class="box" id="form" novalidate>
 <h2 id="atitle">Masuk</h2><p id="asub">Gunakan akun petugas Anda.</p>
 <label id="nmbox" hidden>Nama<input id="nm" autocomplete="name"></label>
@@ -84,7 +86,7 @@ document.addEventListener('DOMContentLoaded',function(){new MutationObserver(let
 <section><h2>Shift</h2><div class="g2">
 <label>Dinas<select data-k="shift"><option>Pagi</option><option>Sore</option><option>Malam</option></select></label>
 <label>Tanggal<input type="date" data-k="date"></label></div>
-<label style="margin-top:8px">Nama petugas shift (wajib, mis. Sepni dkk)<input data-k="staff" autocomplete="off"></label></section>
+<label style="margin-top:8px">Nama petugas shift (wajib, mis. Sepni dkk)<input data-k="staff" autocomplete="off"></label><div class="g2" style="margin-top:8px"><label>Jam mulai dinas<input type="time" data-k="jm"></label><label>Jam selesai dinas<input type="time" data-k="js"></label></div></section>
 
 <section><h2>Daftar pasien <span id="pn"></span></h2>
 <p>Jumlah pasien, TT kosong dan rencana pulang dihitung dari daftar ini. Pasien HCU tidak dihitung lagi di Obstetri, Ginekologi, dan lainnya.</p>
@@ -136,7 +138,7 @@ let DB,AU,F,A,unsub,user;
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function blank(){const h=new Date().getHours(),t=iso(new Date()),
  shift=h>=7&&h<14?'Pagi':h>=14&&h<21?'Sore':'Malam',date=h<7?plus(t,-1):t;
- const s={shift,date,tdate:plus(date,1),pulang:'',pindah:'',masuk:'',sarpras:'',dead:'',staff:'',acts:[],pasien:[],auto:false};
+ const s={shift,date,tdate:plus(date,1),pulang:'',pindah:'',masuk:'',sarpras:'',dead:'',staff:'',jm:'',js:'',acts:[],pasien:[],auto:false};
  CEN.forEach(c=>s[c[0]]='');BED.forEach(b=>{s['e'+b[0]]='';s['c'+b[0]]=b[2]});return s}
 const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
@@ -146,14 +148,16 @@ const STAT=['Dirawat','Rencana pulang','Sudah pulang','Pindah','Meninggal'];
 const ada=p=>!['Sudah pulang','Pindah','Meninggal'].includes(p.s);
 const wafat=s=>korban(s).join(', ');
 const KONDISI=['','Rusak','Kurang','Habis','Sedang diperbaiki','Baik'];
-const korban=s=>(s.pasien||[]).filter(p=>p.s==='Meninggal').map(p=>`${p.n.trim()||'(tanpa nama)'} (${(KAT.find(k=>k[0]===p.k)||['',p.k])[1]})`);
+const jam=t=>String(t||'').replace(':','.');
+const jamDinas=s=>s.jm||s.js?`${jam(s.jm)||'-'} - ${jam(s.js)||'-'}`:'';
+const korban=s=>(s.pasien||[]).filter(p=>p.s==='Meninggal').map(p=>`${p.n.trim()||'(tanpa nama)'} (${(KAT.find(k=>k[0]===p.k)||['',p.k])[1]})${p.jx?', pukul '+jam(p.jx):''}`);
 const matiTeks=s=>{const a=korban(s);return a.length?`${a.length} orang\n${a.map(x=>'- '+x).join('\n')}`:'-'};
 const gabungSar=()=>{S.sarpras=S.sar.filter(x=>x.n.trim()).map(x=>x.n.trim()+(x.c?` (${x.c})`:'')).join('\n')};
 function drawSar(){S.sar??=String(S.sarpras||'').split('\n').map(x=>x.replace(/^\s*-\s*/,'').trim()).filter(Boolean).map(n=>({n,c:''}));
  $('sarlist').innerHTML=S.sar.map((x,i)=>`<div class="act"><label>Sarana ${i+1}<input data-s="${i}" data-f="n" value="${esc(x.n)}" placeholder="mis. tensimeter"></label><label style="margin-top:8px">Kondisi<select data-s="${i}" data-f="c">${KONDISI.map(o=>`<option value="${o}"${o===x.c?' selected':''}>${o||'Pilih kondisi'}</option>`).join('')}</select></label><div class="row"><button data-dels="${i}">Hapus</button></div></div>`).join('')}
 function drawMati(){const list=S.pasien||[],mati=list.map((p,i)=>[p,i]).filter(([p])=>p.s==='Meninggal'),hidup=list.map((p,i)=>[p,i]).filter(([p])=>ada(p)&&p.n.trim());
  $('mjml').textContent=`Pasien meninggal: ${mati.length} orang`;
- $('mlist').innerHTML=mati.map(([p,i],n)=>`<div class="act"><label>Nama ${n+1}<input data-m="${i}" data-f="n" value="${esc(p.n)}"></label><label style="margin-top:8px">Kategori<select data-m="${i}" data-f="k">${KAT.map(([a,b])=>`<option value="${a}"${a===p.k?' selected':''}>${b}</option>`).join('')}</select></label><div class="row"><button data-mbatal="${i}">${p.baru?'Hapus':'Batalkan'}</button></div></div>`).join('');
+ $('mlist').innerHTML=mati.map(([p,i],n)=>`<div class="act"><label>Nama ${n+1}<input data-m="${i}" data-f="n" value="${esc(p.n)}"></label><label style="margin-top:8px">Kategori<select data-m="${i}" data-f="k">${KAT.map(([a,b])=>`<option value="${a}"${a===p.k?' selected':''}>${b}</option>`).join('')}</select></label><label style="margin-top:8px">Jam meninggal<input type="time" data-m="${i}" data-f="jx" value="${esc(p.jx||'')}"></label><div class="row"><button data-mbatal="${i}">${p.baru?'Hapus':'Batalkan'}</button></div></div>`).join('');
  $('mpilih').hidden=!hidup.length;
  $('mpilih').innerHTML='<option value="">Pilih dari daftar pasien…</option>'+hidup.map(([p,i])=>`<option value="${i}">${esc(p.n)}</option>`).join('')}
 
@@ -164,16 +168,16 @@ function sync(){const list=S.pasien||[];
   S.pulang=jml(p=>p.s==='Rencana pulang')}
  [...KAT.map(k=>k[0]),'hcu','pulang',...BED.map(b=>'e'+b[0])].forEach(k=>{const e=document.querySelector(`[data-k=${k}]`);if(e){e.readOnly=!!S.auto;e.value=S[k]}});
  $('pn').textContent=S.auto?`(${list.filter(p=>ada(p)&&p.k!=='bayi').length} ibu dirawat)`:''}
-function ring(p){const n=(a,v)=>(a.find(x=>x[0]===v)||[v,v])[1];return `${esc(n(KAT,p.k))} · ${esc(n(BED,p.b))} · ${esc(p.s)}`}
+function ring(p){const n=(a,v)=>(a.find(x=>x[0]===v)||[v,v])[1];return `${esc(n(KAT,p.k))} · ${esc(n(BED,p.b))} · ${esc(p.s)}${p.j?' · masuk '+jam(p.j):''}`}
 function drawPas(buka){drawMati();const pil=(i,f,v,o)=>`<select data-p="${i}" data-f="${f}">${o.map(([a,b])=>`<option value="${a}"${a===v?' selected':''}>${b}</option>`).join('')}</select>`;
- $('pas').innerHTML=(S.pasien||[]).map((p,i)=>`<details class="act pas" name="pas"${i===buka?' open':''}><summary><b>${i+1}. <span class="pnm">${esc(p.n.trim()||'(belum ada nama)')}</span></b><small>${ring(p)}</small></summary><label>Nama pasien ${i+1}<input data-p="${i}" data-f="n" value="${esc(p.n)}"></label><div class="g2" style="margin-top:8px"><label>Kategori${pil(i,'k',p.k,KAT)}</label><label>Tempat tidur${pil(i,'b',p.b,BED.map(b=>[b[0],b[1]]))}</label><label style="grid-column:1/-1">Status${pil(i,'s',p.s,STAT.map(x=>[x,x]))}</label></div><div class="row"><button data-delp="${i}">Hapus</button></div></details>`).join('')}
+ $('pas').innerHTML=(S.pasien||[]).map((p,i)=>`<details class="act pas" name="pas"${i===buka?' open':''}><summary><b>${i+1}. <span class="pnm">${esc(p.n.trim()||'(belum ada nama)')}</span></b><small>${ring(p)}</small></summary><label>Nama pasien ${i+1}<input data-p="${i}" data-f="n" value="${esc(p.n)}"></label><div class="g2" style="margin-top:8px"><label>Kategori${pil(i,'k',p.k,KAT)}</label><label>Tempat tidur${pil(i,'b',p.b,BED.map(b=>[b[0],b[1]]))}</label><label>Status${pil(i,'s',p.s,STAT.map(x=>[x,x]))}</label><label>Jam masuk<input type="time" data-p="${i}" data-f="j" value="${esc(p.j||'')}"></label></div><div class="row"><button data-delp="${i}">Hapus</button></div></details>`).join('')}
 function calc(){const ibu=['obs','gin','onk','vk','tit'].reduce((a,k)=>a+num(S[k]),0),total=ibu+num(S.hcu),
  cap=BED.reduce((a,b)=>a+num(S['c'+b[0]]),0),kos=BED.reduce((a,b)=>a+num(S['e'+b[0]]),0),
  ward=cap-num(S.cHCU),bor=cap?(total/cap*100).toFixed(2).replace('.',','):'0';return{ibu,total,cap,kos,ward,bor}}
 function report(){sync();const c=calc(),v=x=>num(x)?num(x):'-',t=x=>String(x).trim()||'-';
  const acts=S.acts.filter(a=>a.n||a.t).map((a,i)=>`${i+1}. *${a.n}*/${[a.t,a.d,a.k].filter(Boolean).join('/')}`).join('\n')||'-';
  const sar=S.sarpras.split('\n').map(x=>x.replace(/^\s*-\s*/,'').trim()).filter(Boolean).map(x=>'- '+x).join('\n')||'-';
- return `🪷 *LAPORAN Dinas ${S.shift} ${day(S.date)} tgl ${dmy(S.date)}*
+ return `🪷 *LAPORAN Dinas ${S.shift} ${day(S.date)} tgl ${dmy(S.date)}*${jamDinas(S)?'\n*Jam Dinas* : '+jamDinas(S):''}
 
 *🛏️ Kapasitas Teratai ${c.ward} TT*
 - Obstetri : ${v(S.obs)} org
@@ -200,7 +204,7 @@ ${BED.map(b=>`- ${b[1]} : ${v(S['e'+b[0]])} TT (Kapasitas ${num(S['c'+b[0]])} TT
 - Rencana Pindah : ${t(S.pindah)}
 - Rencana Masuk : ${t(S.masuk)}
 
-*Rencana Tindakan ${day(S.tdate)}, ${S.tdate?dmy(S.tdate):''}*
+${(a=>a.length?'*Jam Masuk Pasien*\n'+a.map(p=>`- ${jam(p.j)} ${p.n.trim()||'(tanpa nama)'}`).join('\n')+'\n\n':'')((S.pasien||[]).filter(p=>p.j&&ada(p)).sort((x,y)=>(k=>k(x.j).localeCompare(k(y.j)))(j=>(S.shift==='Malam'&&j<'12'?'1':'0')+j)))}*Rencana Tindakan ${day(S.tdate)}, ${S.tdate?dmy(S.tdate):''}*
 ${acts}
 
 *Sarana dan Prasarana* :
@@ -225,7 +229,7 @@ async function save(){const r=structuredClone(S);say('Menyimpan…');
  try{await F.setDoc(F.doc(DB,'laporan',r.date+'_'+r.shift),{data:r,oleh:user.email,diubah:F.serverTimestamp()});say('Tersimpan di riwayat bersama.');toDrive({jenis:'laporan',tanggal:r.date,shift:r.shift,isi:report()},'Tersimpan di aplikasi dan Drive ruangan.');return true}
  catch{say('Gagal menyimpan. Cek internet dan izin akun.');return false}}
 document.addEventListener('input',e=>{const d=e.target.dataset;if(d.k)S[d.k]=e.target.value;else if(d.a)S.acts[d.a][d.f]=e.target.value;else if(d.p){S.pasien[d.p][d.f]=e.target.value;const m=document.querySelector(`#mlist [data-m="${d.p}"][data-f="${d.f}"]`);if(m)m.value=e.target.value;if(d.f==='s'||d.f==='n')drawMati()}
- else if(d.m){S.pasien[d.m][d.f]=e.target.value;const q=document.querySelector(`#pas [data-p="${d.m}"][data-f="${d.f}"]`);if(q){q.value=e.target.value;q.dispatchEvent(new Event('change'))}}
+ else if(d.m){S.pasien[d.m][d.f]=e.target.value;const q=document.querySelector(`#pas [data-p="${d.m}"][data-f="${d.f}"]`);if(q){q.value=e.target.value;q.dispatchEvent(new Event('change',{bubbles:true}))}}
  else if(d.s){S.sar[d.s][d.f]=e.target.value;gabungSar()}
  else if(e.target.id==='mpilih'){if(e.target.value==='')return;S.pasien[e.target.value].s='Meninggal';drawPas()}
  else return;
@@ -251,7 +255,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(b.id==='file'){if(!named())return;const f=buatPDF();unduh(f,f.name);save()}
  else if(b.id==='drive'){if(named())toDrive()}
  else if(b.id==='next'){if(!twice('next','Tekan sekali lagi untuk mulai shift berikutnya.'))return;if(!named()||!await save())return;
-  const o=['Pagi','Sore','Malam'],i=o.indexOf(S.shift);if(i===2)S.date=plus(S.date,1);S.shift=o[(i+1)%3];S.tdate=plus(S.date,1);S.staff='';S.dead='';S.acts=[];S.pasien=(S.pasien||[]).filter(ada);fill();say('Angka pasien dibawa dari shift lalu. Perbarui sesuai kondisi.');scrollTo(0,0)}
+  const o=['Pagi','Sore','Malam'],i=o.indexOf(S.shift);if(i===2)S.date=plus(S.date,1);S.shift=o[(i+1)%3];S.tdate=plus(S.date,1);S.staff='';S.jm='';S.js='';S.dead='';S.acts=[];S.pasien=(S.pasien||[]).filter(ada);fill();say('Angka pasien dibawa dari shift lalu. Perbarui sesuai kondisi.');scrollTo(0,0)}
  else if(d.open){S=structuredClone(H[d.open]);fill();say('Laporan dibuka.');scrollTo(0,0)}
  else if(d.rm){if(!twice('rm'+d.rm,'Tekan Hapus sekali lagi. Laporan terhapus untuk semua petugas.'))return;const h=H[d.rm];
   F.deleteDoc(F.doc(DB,'laporan',h.date+'_'+h.shift)).then(()=>say('Dihapus.'),()=>say('Gagal menghapus.'))}});
@@ -264,11 +268,11 @@ async function toDrive(payload,ok){if(!C.driveUrl)return;
  try{const res=await fetch(C.driveUrl,{method:'POST',body:JSON.stringify({...payload,token:await user.getIdToken()})});
   if(!(await res.json()).ok)throw 0;say(ok)}
  catch{say('Tersimpan di aplikasi, tetapi GAGAL masuk Drive. Tekan Simpan lagi.'.replace('Tersimpan di aplikasi, tetapi GAGAL',payload.jenis==='rekap'?'Rekap GAGAL':'Tersimpan di aplikasi, tetapi GAGAL'))}}
-const HEAD=['Tanggal','Shift','Petugas','Total ibu','HCU','Total pasien','TT kosong','BOR (%)','Rencana pulang','Tindakan','Pasien meninggal'];
+const HEAD=['Tanggal','Shift','Petugas','Total ibu','HCU','Total pasien','TT kosong','BOR (%)','Rencana pulang','Tindakan','Pasien meninggal','Jam dinas'];
 let rows=[],rmonth='';
 const URUT=['Pagi','Sore','Malam'];
 function baris(s){const n=k=>num(s[k]),ibu=n('obs')+n('gin')+n('onk')+n('vk')+n('tit'),total=ibu+n('hcu'),sum=p=>BED.reduce((a,b)=>a+n(p+b[0]),0),cap=sum('c');
- return[dmy(s.date),s.shift,s.staff,ibu,n('hcu'),total,sum('e'),cap?(total/cap*100).toFixed(2).replace('.',','):'0',n('pulang'),s.acts.filter(a=>a.n||a.t).map(a=>[a.n,a.t,a.d].filter(Boolean).join(' / ')).join('; '),wafat(s)]}
+ return[dmy(s.date),s.shift,s.staff,ibu,n('hcu'),total,sum('e'),cap?(total/cap*100).toFixed(2).replace('.',','):'0',n('pulang'),s.acts.filter(a=>a.n||a.t).map(a=>[a.n,a.t,a.d].filter(Boolean).join(' / ')).join('; '),wafat(s),jamDinas(s)]}
 async function rekap(){const m=$('month').value;if(!m)return say('Pilih bulan dulu.');say('Memuat rekap…');
  let q;try{q=await F.getDocs(F.query(F.collection(DB,'laporan'),F.where('data.date','>=',m+'-01'),F.where('data.date','<=',m+'-31')))}catch{return say('Rekap gagal dimuat. Cek internet.')}
  const list=q.docs.map(d=>d.data().data).sort((a,b)=>a.date.localeCompare(b.date)||URUT.indexOf(a.shift)-URUT.indexOf(b.shift));
@@ -325,7 +329,7 @@ function buatXLSX(head,data){
  const X=s=>String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
  const ref=(i,r)=>String.fromCharCode(65+i)+r;
  const cell=(v,i,r,s)=>{const num=r>1&&[3,4,5,6,7,8].includes(i);return num?`<c r="${ref(i,r)}" s="${s}"><v>${Number(String(v).replace(',','.'))||0}</v></c>`:`<c r="${ref(i,r)}" s="${s}" t="inlineStr"><is><t xml:space="preserve">${X(v)}</t></is></c>`};
- const lebar=[13,9,20,11,7,13,11,9,15,45,28];
+ const lebar=[13,9,20,11,7,13,11,9,15,45,28,15];
  const ns='http://schemas.openxmlformats.org',main=ns+'/spreadsheetml/2006/main',rel=ns+'/officeDocument/2006/relationships',ct='application/vnd.openxmlformats-officedocument.spreadsheetml.';
  const sheet=`<worksheet xmlns="${main}"><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${lebar.map((w,i)=>`<col min="${i+1}" max="${i+1}" width="${w}" customWidth="1"/>`).join('')}</cols><sheetData>${[head,...data].map((row,r)=>`<row r="${r+1}">${row.map((v,i)=>cell(v,i,r+1,r?2:1)).join('')}</row>`).join('')}</sheetData><autoFilter ref="A1:${ref(head.length-1,data.length+1)}"/><pageMargins left="0.4" right="0.4" top="0.5" bottom="0.5" header="0.3" footer="0.3"/><pageSetup paperSize="9" orientation="landscape" fitToHeight="0"/></worksheet>`;
  const styles=`<styleSheet xmlns="${main}"><fonts count="2"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><color rgb="FFFFFFFF"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFA3305F"/></patternFill></fill></fills><borders count="2"><border/><border><left style="thin"/><right style="thin"/><top style="thin"/><bottom style="thin"/></border></borders><cellStyleXfs count="1"><xf/></cellStyleXfs><cellXfs count="3"><xf/><xf fontId="1" fillId="2" borderId="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment vertical="center" wrapText="1"/></xf><xf borderId="1" applyBorder="1" applyAlignment="1"><alignment vertical="top" wrapText="1"/></xf></cellXfs></styleSheet>`;
@@ -374,7 +378,7 @@ else tell('Aplikasi belum diatur. Isi config.js sesuai panduan.');
 </script><script>
 ['input','change'].forEach(function(ev){document.getElementById('pas').addEventListener(ev,function(){setTimeout(function(){
 document.querySelectorAll('#pas details').forEach(function(d){var v=function(f){return d.querySelector('[data-f='+f+']')},t=function(f){var e=v(f);return e.options[e.selectedIndex].text};
-d.querySelector('.pnm').textContent=v('n').value.trim()||'(belum ada nama)';d.querySelector('small').textContent=t('k')+' · '+t('b')+' · '+t('s')})},0)})});
+d.querySelector('.pnm').textContent=v('n').value.trim()||'(belum ada nama)';d.querySelector('small').textContent=t('k')+' · '+t('b')+' · '+t('s')+(v('j').value?' · masuk '+v('j').value.replace(':','.'):'')})},0)})});
 </script>
 <script>if(location.hostname.endsWith('.netlify.app'))document.body.classList.add('nl')</script>
 </body></html>
