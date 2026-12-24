@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laporan Dinas Teratai</title>
+<style>
+:root{--grad:linear-gradient(135deg,#7d1f4b,#c2477a 55%,#f08fa8);--bg:#f6f2f4;--card:#fff;--ink:#2a1f26;--mute:#776a72;--line:#e3d8de;--acc:#a3305f;--on:#fff;--warn:#9a5b00}
+@media (prefers-color-scheme:dark){:root{--bg:#171215;--card:#221b1f;--ink:#f1e8ed;--mute:#a99ba3;--line:#3b3036;--acc:#e06c9c;--on:#1b0d13;--warn:#f0b45a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:14px 14px 150px}
+h1{font-size:21px;margin:6px 0 2px}h2{font-size:15px;margin:0 0 10px;color:var(--acc)}
+p{margin:4px 0;color:var(--mute);font-size:13px}
+section{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px}
+label{display:block;font-size:12px;color:var(--mute);min-width:0}
+input,select,textarea{display:block;width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px;margin-top:3px}
+.g2,.g3{display:grid;gap:8px;grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+button{font:inherit;border:1px solid var(--acc);background:transparent;color:var(--acc);border-radius:9px;padding:9px 12px;cursor:pointer}
+button.main{background:var(--acc);color:var(--on);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sum{margin-top:10px;font-weight:600}#warn{color:var(--warn);font-size:13px}
+.act{border:1px solid var(--line);border-radius:10px;padding:8px;margin-bottom:8px}
+#out{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radius:10px;padding:10px;font-size:13px;margin:0}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#msg{width:100%;text-align:center;font-size:12px;color:var(--mute)}#msg:empty{display:none}
+.h{display:flex;gap:8px;align-items:center;margin-top:8px}.h span{flex:1}
+table{border-collapse:collapse;width:100%;font-size:12px}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left;white-space:nowrap}
+summary{cursor:pointer;color:var(--acc);font-weight:600}
+.cols>div{min-width:0}
+#walink{width:100%;text-align:center;color:var(--acc);font-weight:600;padding:4px}#walink[hidden]{display:none}
+@media (min-width:700px){.g3{grid-template-columns:repeat(4,minmax(0,1fr))}main{max-width:760px}}
+@media (min-width:960px){main{max-width:1200px}.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}.side{position:sticky;top:0;max-height:calc(100vh - 80px);overflow:auto}}
+[hidden]{display:none!important}
+section{box-shadow:0 6px 20px rgba(80,20,50,.07)}
+.top{background:var(--grad);color:#fff;border-radius:18px;padding:16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top h1{margin:0}.top small{display:block;opacity:.9;overflow-wrap:anywhere}.top button{color:#fff;border-color:#fff}
+#auth{min-height:100vh;min-height:100dvh;display:grid;grid-template-columns:minmax(0,1fr);background:var(--bg)}
+.hero{background:var(--grad);color:#fff;padding:36px 24px 56px;text-align:center;display:flex;flex-direction:column;justify-content:center}
+.logo{font-size:56px;width:96px;height:96px;margin:0 auto 12px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center}
+.hero h1{font-size:28px;margin:0}.hero p{color:#fff;opacity:.92;font-size:15px}
+.box{background:var(--card);border-radius:24px;padding:24px;width:min(400px,calc(100% - 28px));margin:-32px auto 24px;align-self:start;box-shadow:0 16px 40px rgba(60,10,35,.18)}
+.box h2{font-size:21px;color:var(--ink);margin:0 0 4px}.box label{margin-top:14px}.box input{padding:12px;border-radius:12px}
+.box button.main{width:100%;margin-top:18px;padding:13px;border:0;background:var(--grad);color:#fff;border-radius:12px}
+.link{border:0;padding:8px 0;font-size:14px}.links{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;margin-top:8px}
+.eye{font-size:13px;border:0;padding:6px 0}
+#amsg{margin-top:12px;font-size:14px;color:var(--warn)}
+@media (min-width:860px){#auth{grid-template-columns:1.1fr 1fr}.box{margin:auto;align-self:center}}
+</style></head><body>
+<div id="auth">
+<div class="hero"><div class="logo">🪷</div><h1>Teratai</h1><p>Laporan dinas tiap shift, rapi dan cepat.</p></div>
+<form class="box" id="form" novalidate>
+<h2 id="atitle">Masuk</h2><p id="asub">Gunakan email petugas Anda.</p>
+<label>Email<input id="email" type="email" autocomplete="username"></label>
+<div id="pwbox"><label>Kata sandi<input id="pw" type="password" autocomplete="current-password"></label>
+<button type="button" class="eye" id="eye">Tampilkan kata sandi</button></div>
+<button class="main" id="go">Masuk</button>
+<div id="amsg" role="status"></div>
+<div class="links"><button type="button" class="link" id="toreg">Buat akun</button><button type="button" class="link" id="toforgot">Lupa kata sandi?</button><button type="button" class="link" id="tologin" hidden>Kembali ke halaman masuk</button></div>
+</form></div>
+<main id="app" hidden>
+<div class="top"><div><h1>🪷 Laporan Dinas</h1><small id="who"></small></div><button id="out_">Keluar</button></div>
+<div class="cols"><div>
+<section><h2>Shift</h2><div class="g2">
+<label>Dinas<select data-k="shift"><option>Pagi</option><option>Sore</option><option>Malam</option></select></label>
+<label>Tanggal<input type="date" data-k="date"></label></div>
+<label style="margin-top:8px">Nama petugas shift (wajib, mis. Sepni dkk)<input data-k="staff" autocomplete="off"></label></section>
+
+<section><h2>Daftar pasien <span id="pn"></span></h2>
+<p>Jumlah pasien, TT kosong dan rencana pulang dihitung dari daftar ini. Pasien HCU tidak dihitung lagi di Obstetri, Ginekologi, dan lainnya.</p>
+<div id="pas"></div><button id="addp">+ Tambah pasien dirawat</button></section>
+
+<section><h2>Jumlah pasien</h2><div class="g3" id="census"></div>
+<div class="sum" id="total"></div></section>
+
+<section><h2>Tempat tidur kosong</h2><div class="g2" id="empty"></div>
+<div class="sum" id="bor"></div><div id="warn" role="status"></div>
+<details style="margin-top:8px"><summary>Ubah kapasitas</summary><div class="g2" id="caps"></div></details></section>
+
+<section><h2>Rencana</h2><div class="g3">
+<label>Pulang (org)<input data-k="pulang" inputmode="numeric"></label>
+<label>Pindah<input data-k="pindah"></label>
+<label>Masuk<input data-k="masuk"></label></div></section>
+
+<section><h2>Rencana tindakan</h2>
+<label>Tanggal tindakan<input type="date" data-k="tdate"></label>
+<div id="acts" style="margin-top:8px"></div><button id="add">+ Tambah pasien</button></section>
+
+<section><h2>Lain-lain</h2>
+<label>Sarana dan prasarana (satu per baris)<textarea rows="3" data-k="sarpras"></textarea></label>
+<label>Pasien meninggal<textarea rows="2" data-k="dead"></textarea></label>
+</section>
+
+</div><div class="side">
+<section><h2>Pratinjau</h2><pre id="out"></pre></section>
+
+<section><h2>Riwayat bersama</h2><div id="hist"></div>
+<div class="row"><button id="next">Mulai shift berikutnya</button></div></section>
+<section><h2>Rekap bulanan</h2><label>Bulan<input type="month" id="month"></label>
+<div class="row"><button id="rekap">Tampilkan rekap</button><button id="csv" hidden>Unduh Excel (CSV)</button><button id="rdrive" hidden>Simpan rekap ke Drive</button></div>
+<div id="rsum" class="sum"></div><div style="overflow-x:auto"><table id="rtab"></table></div></section>
+</div></div>
+</main>
+<div class="bar" id="bar" hidden><div id="msg" role="status"></div><button id="save">Simpan</button><button id="copy">Salin</button><button id="file">Unduh file</button><button class="main" id="wa">Kirim WA</button><a id="walink" href="https://wa.me/" target="_blank" rel="noopener" hidden>Buka WhatsApp ↗</a></div>
+<script src="config.js"></script>
+<script type="module">
+const $=id=>document.getElementById(id);
+const CEN=[['obs','Obstetri'],['gin','Ginekologi'],['onk','Onkologi'],['vk','VK'],['tit','Titipan'],['bayi','Bayi'],['hcu','Pasien HCU']];
+const BED=[['HCU','HCU',2],['K1','Kelas 1',8],['K2','Kelas 2',3],['K3','Kelas 3',8]];
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const plus=(s,n)=>{const d=new Date((s||iso(new Date()))+'T12:00');d.setDate(d.getDate()+n);return iso(d)};
+const day=s=>s?['Minggu','Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'][new Date(s+'T12:00').getDay()]:'';
+const dmy=s=>s.split('-').reverse().join('/');
+const num=v=>parseInt(v,10)||0;
+let DB,AU,F,A,unsub,user;
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function blank(){const h=new Date().getHours(),t=iso(new Date()),
+ shift=h>=7&&h<14?'Pagi':h>=14&&h<21?'Sore':'Malam',date=h<7?plus(t,-1):t;
+ const s={shift,date,tdate:plus(date,1),pulang:'',pindah:'',masuk:'',sarpras:'',dead:'',staff:'',acts:[],pasien:[],auto:false};
+ CEN.forEach(c=>s[c[0]]='');BED.forEach(b=>{s['e'+b[0]]='';s['c'+b[0]]=b[2]});return s}
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}};
+let S,H;
+const KAT=[['obs','Obstetri'],['gin','Ginekologi'],['onk','Onkologi'],['vk','VK'],['tit','Titipan'],['bayi','Bayi']];
+const STAT=['Dirawat','Rencana pulang','Sudah pulang','Pindah','Meninggal'];
+const ada=p=>!['Sudah pulang','Pindah','Meninggal'].includes(p.s);
+const wafat=s=>[String(s.dead||'').trim().replace(/^-$/,''),...(s.pasien||[]).filter(p=>p.s==='Meninggal').map(p=>p.n)].filter(Boolean).join(', ');
+function sync(){const list=S.pasien||[];
+ if(S.auto){const a=list.filter(ada),jml=f=>a.filter(f).length||'';
+  KAT.forEach(([k])=>S[k]=jml(p=>p.k===k&&(k==='bayi'||p.b!=='HCU')));S.hcu=jml(p=>p.k!=='bayi'&&p.b==='HCU');
+  BED.forEach(b=>S['e'+b[0]]=num(S['c'+b[0]])-a.filter(p=>p.k!=='bayi'&&p.b===b[0]).length||'');
+  S.pulang=jml(p=>p.s==='Rencana pulang')}
+ [...KAT.map(k=>k[0]),'hcu','pulang',...BED.map(b=>'e'+b[0])].forEach(k=>{const e=document.querySelector(`[data-k=${k}]`);if(e){e.readOnly=!!S.auto;e.value=S[k]}});
+ $('pn').textContent=S.auto?`(${list.filter(p=>ada(p)&&p.k!=='bayi').length} ibu dirawat)`:''}
+function drawPas(){const pil=(i,f,v,o)=>`<select data-p="${i}" data-f="${f}">${o.map(([a,b])=>`<option value="${a}"${a===v?' selected':''}>${b}</option>`).join('')}</select>`;
+ $('pas').innerHTML=(S.pasien||[]).map((p,i)=>`<div class="act"><label>Nama pasien ${i+1}<input data-p="${i}" data-f="n" value="${esc(p.n)}"></label><div class="g2" style="margin-top:8px"><label>Kategori${pil(i,'k',p.k,KAT)}</label><label>Tempat tidur${pil(i,'b',p.b,BED.map(b=>[b[0],b[1]]))}</label><label style="grid-column:1/-1">Status${pil(i,'s',p.s,STAT.map(x=>[x,x]))}</label></div><div class="row"><button data-delp="${i}">Hapus</button></div></div>`).join('')}
+function calc(){const ibu=['obs','gin','onk','vk','tit'].reduce((a,k)=>a+num(S[k]),0),total=ibu+num(S.hcu),
+ cap=BED.reduce((a,b)=>a+num(S['c'+b[0]]),0),kos=BED.reduce((a,b)=>a+num(S['e'+b[0]]),0),
+ ward=cap-num(S.cHCU),bor=cap?(total/cap*100).toFixed(2).replace('.',','):'0';return{ibu,total,cap,kos,ward,bor}}
+function report(){sync();const c=calc(),v=x=>num(x)?num(x):'-',t=x=>String(x).trim()||'-';
+ const acts=S.acts.filter(a=>a.n||a.t).map((a,i)=>`${i+1}. *${a.n}*/${[a.t,a.d,a.k].filter(Boolean).join('/')}`).join('\n')||'-';
+ const sar=S.sarpras.split('\n').map(x=>x.replace(/^\s*-\s*/,'').trim()).filter(Boolean).map(x=>'- '+x).join('\n')||'-';
+ return `🪷 *LAPORAN Dinas ${S.shift} ${day(S.date)} tgl ${dmy(S.date)}*
+
+*🛏️ Kapasitas Teratai ${c.ward} TT*
+- Obstetri : ${v(S.obs)} org
+- Ginekologi : ${v(S.gin)} org
+- Onkologi : ${v(S.onk)} org
+- VK : ${v(S.vk)} org
+- Titipan : ${v(S.tit)} org
+- Bayi : ${v(S.bayi)} org
+
+🧕 *TOTAL IBU : ${c.ibu} org*
+👶🏻 *Bayi* : ${v(S.bayi)}
+
+🛏 *HCU* : *${num(S.cHCU)} TT*
+ HCU : ${v(S.hcu)} org
+
+🛏️ *TT kosong : ${c.kos} TT*
+${BED.map(b=>`- ${b[1]} : ${v(S['e'+b[0]])} TT (Kapasitas ${num(S['c'+b[0]])} TT)`).join('\n')}
+
+*Total Pasien : ${c.total} orang*
+
+*BOR* : ${c.total}/${c.cap}x100% = ${c.bor}%
+
+- Rencana Pulang : ${num(S.pulang)?num(S.pulang)+' org':'-'}
+- Rencana Pindah : ${t(S.pindah)}
+- Rencana Masuk : ${t(S.masuk)}
+
+*Rencana Tindakan ${day(S.tdate)}, ${S.tdate?dmy(S.tdate):''}*
+${acts}
+
+*Sarana dan Prasarana* :
+${sar}
+
+*Pasien Meninggal* : ${t(wafat(S))}
+
+*Wassalam Dinas ${S.shift}, ${t(S.staff)}*`}
+function update(){sync();const c=calc();$('total').textContent=`Total ibu ${c.ibu} · Total pasien ${c.total}`;
+ $('bor').textContent=`TT kosong ${c.kos} · BOR ${c.total}/${c.cap} = ${c.bor}%`;
+ const d=c.cap-c.kos-c.total;const lebih=BED.filter(b=>num(S['e'+b[0]])<0).map(b=>b[1]),kosong=(S.pasien||[]).filter(p=>!p.n.trim()).length;
+ $('warn').textContent=lebih.length?`⚠️ Melebihi kapasitas: ${lebih.join(', ')}.`:kosong?`⚠️ ${kosong} pasien belum diisi nama.`:d?`⚠️ Belum cocok: tempat tidur terisi ${c.cap-c.kos}, jumlah pasien ${c.total}. Cek lagi.`:'';
+ $('out').textContent=report();store('teratai-draft',S)}
+const inp=(k,l)=>`<label>${l}<input data-k="${k}" type="number" min="0" inputmode="numeric"></label>`;
+function drawActs(){$('acts').innerHTML=S.acts.map((a,i)=>`<div class="act"><div class="g2">${[['n','Nama pasien'],['t','Tindakan'],['d','Dokter'],['k','Keterangan']].map(f=>`<label>${f[1]}<input data-a="${i}" data-f="${f[0]}" value="${esc(a[f[0]])}"></label>`).join('')}</div><div class="row"><button data-del="${i}">Hapus</button></div></div>`).join('')}
+function drawHist(){$('hist').innerHTML=H.length?H.map((h,i)=>`<div class="h"><span>${day(h.date)} ${dmy(h.date)} · ${esc(h.shift)} · ${esc(h.staff||'-')}</span><button data-open="${i}">Buka</button><button data-rm="${i}">Hapus</button></div>`).join(''):'<p>Belum ada laporan tersimpan.</p>'}
+function fill(){document.querySelectorAll('[data-k]').forEach(e=>e.value=S[e.dataset.k]);drawActs();drawPas();update()}
+const say=t=>$('msg').textContent=t;
+function named(){if(String(S.staff).trim())return true;say('Isi dulu nama petugas shift.');const e=document.querySelector('[data-k=staff]');e.focus();e.scrollIntoView({block:'center'});return false}
+const fname=()=>`Laporan Dinas ${S.shift} ${dmy(S.date).replace(/\//g,'-')} ${S.staff.replace(/[^\p{L}\p{N} ]/gu,'').trim()}`;
+async function save(){const r=structuredClone(S);say('Menyimpan…');
+ try{await F.setDoc(F.doc(DB,'laporan',r.date+'_'+r.shift),{data:r,oleh:user.email,diubah:F.serverTimestamp()});say('Tersimpan di riwayat bersama.');toDrive({jenis:'laporan',tanggal:r.date,shift:r.shift,isi:report()},'Tersimpan di aplikasi dan Drive ruangan.');return true}
+ catch{say('Gagal menyimpan. Cek internet dan izin akun.');return false}}
+document.addEventListener('input',e=>{const d=e.target.dataset;if(d.k)S[d.k]=e.target.value;else if(d.a)S.acts[d.a][d.f]=e.target.value;else if(d.p)S.pasien[d.p][d.f]=e.target.value;else return;
+ if(d.k==='date'){S.tdate=plus(S.date,1);document.querySelector('[data-k=tdate]').value=S.tdate}say('');$('walink').hidden=true;update()});
+let armed='';
+const twice=(key,t)=>{if(armed===key){armed='';return true}armed=key;say(t);return false};
+document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(b.id==='addp'){(S.pasien??=[]).push({n:'',k:'obs',b:'K1',s:'Dirawat'});S.auto=true;drawPas();update()}
+ else if(d.delp){if(!twice('p'+d.delp,'Tekan Hapus sekali lagi. Untuk pasien pulang atau pindah, ubah statusnya saja.'))return;S.pasien.splice(d.delp,1);drawPas();update()}
+ else if(b.id==='add'){S.acts.push({n:'',t:'',d:'',k:''});drawActs();update()}
+ else if(d.del){S.acts.splice(d.del,1);drawActs();update()}
+ else if(b.id==='save'){if(named())save()}
+ else if(b.id==='copy'){if(!named())return;const c=navigator.clipboard.writeText(report());save();c.then(()=>say('Tersalin.'),()=>say('Gagal menyalin.'))}
+ else if(b.id==='wa'){if(!named())return;const t=report();
+  if(navigator.share){navigator.share({text:t}).catch(()=>{});save()}
+  else{navigator.clipboard.writeText(t).then(()=>{$('walink').hidden=false;say('Tersalin. Buka WhatsApp lalu tempel.')},()=>say('Gagal menyalin.'));save()}}
+ else if(b.id==='file'){if(!named())return;const u=URL.createObjectURL(new Blob([report()],{type:'text/plain'})),l=document.createElement('a');l.href=u;l.download=fname()+'.txt';l.click();setTimeout(()=>URL.revokeObjectURL(u),9000);save()}
+ else if(b.id==='drive'){if(named())toDrive()}
+ else if(b.id==='next'){if(!twice('next','Tekan sekali lagi untuk mulai shift berikutnya.'))return;if(!named()||!await save())return;
+  const o=['Pagi','Sore','Malam'],i=o.indexOf(S.shift);if(i===2)S.date=plus(S.date,1);S.shift=o[(i+1)%3];S.tdate=plus(S.date,1);S.staff='';S.dead='';S.acts=[];S.pasien=(S.pasien||[]).filter(ada);fill();say('Angka pasien dibawa dari shift lalu. Perbarui sesuai kondisi.');scrollTo(0,0)}
+ else if(d.open){S=structuredClone(H[d.open]);fill();say('Laporan dibuka.');scrollTo(0,0)}
+ else if(d.rm){if(!twice('rm'+d.rm,'Tekan Hapus sekali lagi. Laporan terhapus untuk semua petugas.'))return;const h=H[d.rm];
+  F.deleteDoc(F.doc(DB,'laporan',h.date+'_'+h.shift)).then(()=>say('Dihapus.'),()=>say('Gagal menghapus.'))}});
+function build(){
+ $('census').innerHTML=CEN.map(c=>inp(c[0],c[1])).join('');
+ $('empty').innerHTML=BED.map(b=>inp('e'+b[0],b[1])).join('');
+ $('caps').innerHTML=BED.map(b=>inp('c'+b[0],b[1])).join('')}
+const C=window.CONFIG||{};
+async function toDrive(payload,ok){if(!C.driveUrl)return;
+ try{const res=await fetch(C.driveUrl,{method:'POST',body:JSON.stringify({...payload,token:await user.getIdToken()})});
+  if(!(await res.json()).ok)throw 0;say(ok)}
+ catch{say('Tersimpan di aplikasi, tetapi GAGAL masuk Drive. Tekan Simpan lagi.'.replace('Tersimpan di aplikasi, tetapi GAGAL',payload.jenis==='rekap'?'Rekap GAGAL':'Tersimpan di aplikasi, tetapi GAGAL'))}}
+const HEAD=['Tanggal','Shift','Petugas','Total ibu','HCU','Total pasien','TT kosong','BOR (%)','Rencana pulang','Tindakan','Pasien meninggal'];
+let rows=[],rmonth='';
+const URUT=['Pagi','Sore','Malam'];
+function baris(s){const n=k=>num(s[k]),ibu=n('obs')+n('gin')+n('onk')+n('vk')+n('tit'),total=ibu+n('hcu'),sum=p=>BED.reduce((a,b)=>a+n(p+b[0]),0),cap=sum('c');
+ return[dmy(s.date),s.shift,s.staff,ibu,n('hcu'),total,sum('e'),cap?(total/cap*100).toFixed(2).replace('.',','):'0',n('pulang'),s.acts.filter(a=>a.n||a.t).map(a=>[a.n,a.t,a.d].filter(Boolean).join(' / ')).join('; '),wafat(s)]}
+async function rekap(){const m=$('month').value;if(!m)return say('Pilih bulan dulu.');say('Memuat rekap…');
+ let q;try{q=await F.getDocs(F.query(F.collection(DB,'laporan'),F.where('data.date','>=',m+'-01'),F.where('data.date','<=',m+'-31')))}catch{return say('Rekap gagal dimuat. Cek internet.')}
+ const list=q.docs.map(d=>d.data().data).sort((a,b)=>a.date.localeCompare(b.date)||URUT.indexOf(a.shift)-URUT.indexOf(b.shift));
+ rows=list.map(baris);rmonth=m;$('csv').hidden=$('rdrive').hidden=!rows.length;
+ const avg=i=>(rows.reduce((a,x)=>a+parseFloat(String(x[i]).replace(',','.')),0)/rows.length).toFixed(1).replace('.',',');
+ $('rsum').textContent=rows.length?`${rows.length} laporan · rata-rata pasien ${avg(5)} · rata-rata BOR ${avg(7)}%`:'Belum ada laporan di bulan ini.';
+ $('rtab').innerHTML=rows.length?[HEAD,...rows].map((x,i)=>'<tr>'+x.map(c=>i?`<td>${esc(c)}</td>`:`<th>${esc(c)}</th>`).join('')+'</tr>').join(''):'';say('')}
+const aman=c=>/^[=+\-@]/.test(String(c))?"'"+c:String(c);
+$('rekap').onclick=rekap;
+$('month').onchange=()=>{$('csv').hidden=$('rdrive').hidden=true;$('rtab').innerHTML='';$('rsum').textContent=''};
+$('csv').onclick=()=>{const t='\ufeff'+[HEAD,...rows].map(x=>x.map(c=>'"'+aman(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+ const u=URL.createObjectURL(new Blob([t],{type:'text/csv'})),l=document.createElement('a');l.href=u;l.download=`Rekap Teratai ${rmonth}.csv`;l.click();setTimeout(()=>URL.revokeObjectURL(u),9000)};
+$('rdrive').onclick=()=>{if(!C.driveUrl)return say('Drive ruangan belum diatur.');say('Menyimpan rekap…');toDrive({jenis:'rekap',bulan:rmonth,baris:[HEAD,...rows]},'Rekap tersimpan di Drive ruangan.')};
+let mode='login';
+const tell=t=>$('amsg').textContent=t;
+function setMode(m){mode=m;tell('');const t={login:['Masuk','Gunakan email petugas Anda.','Masuk'],reg:['Buat akun','Email harus sudah didaftarkan admin ruangan.','Daftar'],forgot:['Lupa kata sandi','Kami kirim tautan untuk membuat kata sandi baru.','Kirim tautan']}[m];
+ $('atitle').textContent=t[0];$('asub').textContent=t[1];$('go').textContent=t[2];$('pwbox').hidden=m==='forgot';
+ $('pw').autocomplete=m==='reg'?'new-password':'current-password';$('toreg').hidden=$('toforgot').hidden=m!=='login';$('tologin').hidden=m==='login'}
+$('toreg').onclick=()=>setMode('reg');$('toforgot').onclick=()=>setMode('forgot');$('tologin').onclick=()=>setMode('login');
+$('eye').onclick=()=>{const p=$('pw').type==='password';$('pw').type=p?'text':'password';$('eye').textContent=(p?'Sembunyikan':'Tampilkan')+' kata sandi'};
+const ERR={'auth/invalid-credential':'Email atau kata sandi salah.','auth/email-already-in-use':'Email ini sudah punya akun.','auth/weak-password':'Kata sandi terlalu pendek (minimal 8 karakter).','auth/invalid-email':'Format email salah.','auth/too-many-requests':'Terlalu banyak percobaan. Coba lagi nanti.','auth/network-request-failed':'Tidak ada koneksi internet.'};
+$('form').onsubmit=async e=>{e.preventDefault();if(!A)return tell('Aplikasi belum diatur. Isi config.js sesuai panduan.');
+ const email=$('email').value.trim(),pw=$('pw').value;
+ if(!email||(mode!=='forgot'&&!pw))return tell('Lengkapi isian dulu.');
+ if(mode==='reg'&&pw.length<8)return tell(ERR['auth/weak-password']);
+ $('go').disabled=true;
+ try{if(mode==='forgot'){await A.sendPasswordResetEmail(AU,email);tell('Jika email terdaftar, tautan sudah dikirim. Cek juga folder spam.')}
+  else if(mode==='reg'){const c=await A.createUserWithEmailAndPassword(AU,email,pw);await A.sendEmailVerification(c.user);await A.signOut(AU);setMode('login');tell('Akun dibuat. Klik tautan verifikasi di email, lalu masuk.')}
+  else{const c=await A.signInWithEmailAndPassword(AU,email,pw);if(!c.user.emailVerified){await A.sendEmailVerification(c.user).catch(()=>{});await A.signOut(AU);tell('Email belum diverifikasi. Tautan verifikasi dikirim lagi.')}}}
+ catch(x){tell(ERR[x.code]||'Gagal. Coba lagi.')}
+ $('go').disabled=false};
+function show(on){$('auth').hidden=on;$('app').hidden=$('bar').hidden=!on}
+function enter(u){user=u;$('month').value=iso(new Date()).slice(0,7);$('rtab').innerHTML=$('rsum').textContent='';$('csv').hidden=$('rdrive').hidden=true;S=load('teratai-draft',null)||blank();H=[];build();fill();drawHist();$('who').textContent=u.email;$('pw').value='';show(true);
+ unsub=F.onSnapshot(F.query(F.collection(DB,'laporan'),F.orderBy('data.date','desc'),F.limit(90)),q=>{const o=['Pagi','Sore','Malam'];
+  H=q.docs.map(d=>d.data().data).sort((a,b)=>(b.date+o.indexOf(b.shift)).localeCompare(a.date+o.indexOf(a.shift)));drawHist()},
+  x=>{if(x.code!=='permission-denied')return say('Riwayat gagal dimuat. Cek internet.');A.signOut(AU).then(()=>tell('Akun ini belum diizinkan. Hubungi admin ruangan.'))})}
+$('out_').onclick=()=>A.signOut(AU);
+if(C.firebase?.apiKey){const v='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
+ const [app,auth,fs]=await Promise.all(['app','auth','firestore'].map(n=>import(v+n+'.js')));
+ A=auth;F=fs;const fb=app.initializeApp(C.firebase);AU=A.getAuth(fb);AU.languageCode='id';DB=F.getFirestore(fb);
+ A.onAuthStateChanged(AU,u=>{if(u&&u.emailVerified)enter(u);else{unsub?.();unsub=null;if(user){localStorage.removeItem('teratai-draft');user=null;$('walink').hidden=true}show(false)}})}
+else tell('Aplikasi belum diatur. Isi config.js sesuai panduan.');
+</script></body></html>
