@@ -40,7 +40,7 @@ section{box-shadow:0 6px 20px rgba(80,20,50,.07)}
 .box h2{font-size:21px;color:var(--ink);margin:0 0 4px}.box label{margin-top:14px}.box input{padding:12px;border-radius:12px}
 .box button.main{width:100%;margin-top:18px;padding:13px;border:0;background:var(--grad);color:#fff;border-radius:12px}
 .link{border:0;padding:8px 0;font-size:14px}.links{display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;margin-top:8px}
-.eye{font-size:13px;border:0;padding:6px 0}
+.pwrap{position:relative}.pwrap input{padding-right:50px}.pwrap button{position:absolute;right:2px;top:50%;transform:translateY(-50%);margin-top:1.5px;border:0;padding:10px 11px;line-height:0;color:var(--mute)}
 #amsg{margin-top:12px;font-size:14px;color:var(--warn)}
 @media (min-width:860px){#auth{grid-template-columns:1.1fr 1fr}.box{margin:auto;align-self:center}}
 </style></head><body>
@@ -49,8 +49,8 @@ section{box-shadow:0 6px 20px rgba(80,20,50,.07)}
 <form class="box" id="form" novalidate>
 <h2 id="atitle">Masuk</h2><p id="asub">Gunakan email petugas Anda.</p>
 <label>Email<input id="email" type="email" autocomplete="username"></label>
-<div id="pwbox"><label>Kata sandi<input id="pw" type="password" autocomplete="current-password"></label>
-<button type="button" class="eye" id="eye">Tampilkan kata sandi</button></div>
+<div id="pwbox"><label for="pw">Kata sandi</label><div class="pwrap"><input id="pw" type="password" autocomplete="current-password">
+<button type="button" id="eye" aria-label="Tampilkan kata sandi" aria-pressed="false"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path id="slash" d="M4 4l16 16" style="display:none"/></svg></button></div></div>
 <button class="main" id="go">Masuk</button>
 <div id="amsg" role="status"></div>
 <div class="links"><button type="button" class="link" id="toreg">Buat akun</button><button type="button" class="link" id="toforgot">Lupa kata sandi?</button><button type="button" class="link" id="tologin" hidden>Kembali ke halaman masuk</button></div>
@@ -242,7 +242,7 @@ function setMode(m){mode=m;tell('');const t={login:['Masuk','Gunakan email petug
  $('atitle').textContent=t[0];$('asub').textContent=t[1];$('go').textContent=t[2];$('pwbox').hidden=m==='forgot';
  $('pw').autocomplete=m==='reg'?'new-password':'current-password';$('toreg').hidden=$('toforgot').hidden=m!=='login';$('tologin').hidden=m==='login'}
 $('toreg').onclick=()=>setMode('reg');$('toforgot').onclick=()=>setMode('forgot');$('tologin').onclick=()=>setMode('login');
-$('eye').onclick=()=>{const p=$('pw').type==='password';$('pw').type=p?'text':'password';$('eye').textContent=(p?'Sembunyikan':'Tampilkan')+' kata sandi'};
+$('eye').onclick=()=>{const p=$('pw').type==='password';$('pw').type=p?'text':'password';$('slash').style.display=p?'':'none';$('eye').setAttribute('aria-pressed',p);$('eye').setAttribute('aria-label',(p?'Sembunyikan':'Tampilkan')+' kata sandi')};
 const ERR={'auth/invalid-credential':'Email atau kata sandi salah.','auth/email-already-in-use':'Email ini sudah punya akun.','auth/weak-password':'Kata sandi terlalu pendek (minimal 8 karakter).','auth/invalid-email':'Format email salah.','auth/too-many-requests':'Terlalu banyak percobaan. Coba lagi nanti.','auth/network-request-failed':'Tidak ada koneksi internet.'};
 $('form').onsubmit=async e=>{e.preventDefault();if(!A)return tell('Aplikasi belum diatur. Isi config.js sesuai panduan.');
  const email=$('email').value.trim(),pw=$('pw').value;
