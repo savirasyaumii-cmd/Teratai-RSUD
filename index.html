@@ -250,10 +250,13 @@ $('form').onsubmit=async e=>{e.preventDefault();if(!A)return tell('Aplikasi belu
  if(mode==='reg'&&pw.length<8)return tell(ERR['auth/weak-password']);
  $('go').disabled=true;
  try{if(mode==='forgot'){await A.sendPasswordResetEmail(AU,email);tell('Jika email terdaftar, tautan sudah dikirim. Cek juga folder spam.')}
-  else if(mode==='reg'){const c=await A.createUserWithEmailAndPassword(AU,email,pw);await A.sendEmailVerification(c.user);await A.signOut(AU);setMode('login');tell('Akun dibuat. Klik tautan verifikasi di email, lalu masuk.')}
-  else{const c=await A.signInWithEmailAndPassword(AU,email,pw);if(!c.user.emailVerified){await A.sendEmailVerification(c.user).catch(()=>{});await A.signOut(AU);tell('Email belum diverifikasi. Tautan verifikasi dikirim lagi.')}}}
+  else if(mode==='reg'){const c=await A.createUserWithEmailAndPassword(AU,email,pw);await A.sendEmailVerification(c.user);setMode('login');menunggu(email)}
+  else{const c=await A.signInWithEmailAndPassword(AU,email,pw);if(!c.user.emailVerified){await A.sendEmailVerification(c.user).catch(()=>{});menunggu(email)}}}
  catch(x){tell(ERR[x.code]||'Gagal. Coba lagi.')}
  $('go').disabled=false};
+let jeda;
+const menunggu=email=>{$('pw').value='';tell(`Tautan verifikasi dikirim ke ${email}. Klik tautan itu (cek Spam), lalu kembali ke sini. Halaman akan masuk sendiri. Jika emailnya salah, buat akun lagi.`)};
+function pantau(u){clearInterval(jeda);jeda=setInterval(async()=>{try{await u.reload();if(!u.emailVerified)return;clearInterval(jeda);await u.getIdToken(true);if(!user)enter(u)}catch{}},3000)}
 function show(on){$('auth').hidden=on;$('app').hidden=$('bar').hidden=!on}
 function enter(u){user=u;$('month').value=iso(new Date()).slice(0,7);$('rtab').innerHTML=$('rsum').textContent='';$('csv').hidden=$('rdrive').hidden=true;S=load('teratai-draft',null)||blank();H=[];build();fill();drawHist();$('who').textContent=u.email;$('pw').value='';show(true);
  unsub=F.onSnapshot(F.query(F.collection(DB,'laporan'),F.orderBy('data.date','desc'),F.limit(90)),q=>{const o=['Pagi','Sore','Malam'];
@@ -263,6 +266,6 @@ $('out_').onclick=()=>A.signOut(AU);
 if(C.firebase?.apiKey){const v='https://www.gstatic.com/firebasejs/10.12.2/firebase-';
  const [app,auth,fs]=await Promise.all(['app','auth','firestore'].map(n=>import(v+n+'.js')));
  A=auth;F=fs;const fb=app.initializeApp(C.firebase);AU=A.getAuth(fb);AU.languageCode='id';DB=F.getFirestore(fb);
- A.onAuthStateChanged(AU,u=>{if(u&&u.emailVerified)enter(u);else{unsub?.();unsub=null;if(user){localStorage.removeItem('teratai-draft');user=null;$('walink').hidden=true}show(false)}})}
+ A.onAuthStateChanged(AU,u=>{clearInterval(jeda);if(u&&!u.emailVerified)pantau(u);if(u&&u.emailVerified)enter(u);else{unsub?.();unsub=null;if(user){localStorage.removeItem('teratai-draft');user=null;$('walink').hidden=true}show(false)}})}
 else tell('Aplikasi belum diatur. Isi config.js sesuai panduan.');
 </script></body></html>
