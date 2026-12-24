@@ -356,7 +356,8 @@ function buatXLSX(head,data){
   ['xl/workbook.xml',`<workbook xmlns="${main}" xmlns:r="${rel}"><sheets><sheet name="Rekap" sheetId="1" r:id="r1"/></sheets></workbook>`],
   ['xl/_rels/workbook.xml.rels',`<Relationships xmlns="${ns}/package/2006/relationships"><Relationship Id="r1" Type="${rel}/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="r2" Type="${rel}/styles" Target="styles.xml"/></Relationships>`],
   ['xl/styles.xml',styles],['xl/worksheets/sheet1.xml',sheet]])}
-function unduh(blob,name){const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
+function unduh(blob,name){const ios=/iP(ad|hone|od)/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+ if(ios){const f=new File([blob],name,{type:blob.type});if(navigator.canShare?.({files:[f]})){navigator.share({files:[f]}).catch(x=>{if(x.name!=='AbortError')say('Gagal mengunduh. Buka website ini di Safari.')});return}}const u=URL.createObjectURL(blob),l=document.createElement('a');l.href=u;l.download=name;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)}
 let mode='login';
 const tell=t=>$('amsg').textContent=t;
 function setMode(m){mode=m;tell('');const t={login:['Masuk','Gunakan akun petugas Anda.','Masuk'],reg:['Buat akun','Minta kode ruangan ke kepala ruangan atau teman satu dinas.','Daftar'],forgot:['Lupa kata sandi','Kami kirim tautan untuk membuat kata sandi baru.','Kirim tautan']}[m];
