@@ -55,6 +55,22 @@ body.nl .bar{padding-bottom:calc(72px + env(safe-area-inset-bottom))}body.nl{pad
 h3{font-size:15px;margin:14px 0 8px}input[type=date]{-webkit-appearance:none;appearance:none;min-width:0;max-width:100%}
 input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;min-width:0;width:100%;max-width:100%;min-height:44px}
 .top{flex-wrap:wrap}#tema,.top #tema{width:auto;height:44px;border-radius:999px;padding:0 18px;font-size:15px;font-weight:700;background:#fff;color:#7d1f4b;border:2px solid #7d1f4b;box-shadow:0 2px 10px #0004;white-space:nowrap}.top #tema{order:9;width:100%;margin:10px 0 0;border-color:#fff}
+section.lain{display:none!important}
+#app .cols{display:block}#app .side{position:static;max-height:none;overflow:visible}
+#nav{position:fixed;z-index:20;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:4px 4px calc(4px + env(safe-area-inset-bottom))}
+#nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;border:0;background:none;color:var(--mute);border-radius:12px;padding:6px 2px;font-size:12px;font-weight:600}
+#nav i{font-style:normal;font-size:20px;line-height:1.2}
+#nav button[aria-current=page]{color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
+@media (max-width:699px){body.masuk .bar{bottom:calc(62px + env(safe-area-inset-bottom));padding-bottom:10px}
+body.masuk.nl #nav{padding-bottom:calc(72px + env(safe-area-inset-bottom))}body.masuk.nl .bar{bottom:calc(130px + env(safe-area-inset-bottom));padding-bottom:10px}
+body.masuk:not([data-v=kirim]) .bar>button,body.masuk:not([data-v=kirim]) #walink{display:none}
+body.masuk:not([data-v=kirim]) .bar:has(#msg:empty){display:none}
+body.masuk{padding-bottom:90px}body.masuk.nl{padding-bottom:160px}}
+@media (min-width:700px){body.masuk{padding-left:200px}body.masuk .bar{left:200px}
+#nav{top:0;right:auto;width:200px;flex-direction:column;justify-content:flex-start;gap:6px;padding:20px 12px;border-top:0;border-right:1px solid var(--line)}
+#nav button{flex:none;flex-direction:row;gap:12px;padding:13px 14px;font-size:16px;text-align:left}
+body.masuk .top #tema{order:0;width:auto;margin:0 0 0 auto}}
+@media print{#nav{display:none}}
 </style></head><body>
 <button type="button" id="tema"></button>
 <script>
@@ -225,7 +241,7 @@ function drawActs(){$('nmlist').innerHTML=(S.pasien||[]).filter(p=>p.n.trim()).m
 function drawHist(){$('hist').innerHTML=H.length?H.map((h,i)=>`<div class="h"><span>${day(h.date)} ${dmy(h.date)} · ${esc(h.shift)} · ${esc(h.staff||'-')}</span><button data-open="${i}">Buka</button><button data-rm="${i}">Hapus</button></div>`).join(''):'<p>Belum ada laporan tersimpan.</p>'}
 function fill(){drawSar();document.querySelectorAll('[data-k]').forEach(e=>e.value=S[e.dataset.k]);drawActs();drawPas();update()}
 const say=t=>$('msg').textContent=t;
-function named(){if(String(S.staff).trim())return true;say('Isi dulu nama petugas shift.');const e=document.querySelector('[data-k=staff]');e.focus();e.scrollIntoView({block:'center'});return false}
+function named(){if(String(S.staff).trim())return true;lihat('shift');say('Isi dulu nama petugas shift.');const e=document.querySelector('[data-k=staff]');e.focus();e.scrollIntoView({block:'center'});return false}
 const fname=()=>`Laporan Dinas ${S.shift} ${dmy(S.date).replace(/\//g,'-')} ${S.staff.replace(/[^\p{L}\p{N} ]/gu,'').trim()}`;
 async function save(){const r=structuredClone(S);say('Menyimpan…');
  try{await F.setDoc(F.doc(DB,'laporan',r.date+'_'+r.shift),{data:r,oleh:user.email,diubah:F.serverTimestamp()});say('Tersimpan di riwayat bersama.');toDrive({jenis:'laporan',tanggal:r.date,shift:r.shift,isi:report()},'Tersimpan di aplikasi dan Drive ruangan.');return true}
@@ -257,8 +273,8 @@ document.addEventListener('click',async e=>{const b=e.target.closest('button');i
  else if(b.id==='file'){if(!named())return;const f=buatPDF();unduh(f,f.name);save()}
  else if(b.id==='drive'){if(named())toDrive()}
  else if(b.id==='next'){if(!twice('next','Tekan sekali lagi untuk mulai shift berikutnya.'))return;if(!named()||!await save())return;
-  const o=['Pagi','Sore','Malam'],i=o.indexOf(S.shift);if(i===2)S.date=plus(S.date,1);S.shift=o[(i+1)%3];S.tdate=plus(S.date,1);S.staff='';S.jm='';S.js='';S.dead='';S.acts=[];S.pasien=(S.pasien||[]).filter(ada);fill();say('Angka pasien dibawa dari shift lalu. Perbarui sesuai kondisi.');scrollTo(0,0)}
- else if(d.open){S=structuredClone(H[d.open]);fill();say('Laporan dibuka.');scrollTo(0,0)}
+  const o=['Pagi','Sore','Malam'],i=o.indexOf(S.shift);if(i===2)S.date=plus(S.date,1);S.shift=o[(i+1)%3];S.tdate=plus(S.date,1);S.staff='';S.jm='';S.js='';S.dead='';S.acts=[];S.pasien=(S.pasien||[]).filter(ada);fill();say('Angka pasien dibawa dari shift lalu. Perbarui sesuai kondisi.');lihat('shift')}
+ else if(d.open){S=structuredClone(H[d.open]);fill();say('Laporan dibuka.');lihat('shift')}
  else if(d.rm){if(!twice('rm'+d.rm,'Tekan Hapus sekali lagi. Laporan terhapus untuk semua petugas.'))return;const h=H[d.rm];
   F.deleteDoc(F.doc(DB,'laporan',h.date+'_'+h.shift)).then(()=>say('Dihapus.'),()=>say('Gagal menghapus.'))}});
 function build(){
@@ -383,4 +399,23 @@ document.querySelectorAll('#pas details').forEach(function(d){var v=function(f){
 d.querySelector('.pnm').textContent=v('n').value.trim()||'(belum ada nama)';d.querySelector('small').textContent=t('k')+' · '+t('b')+' · '+t('s')+(v('j').value?' · masuk '+v('j').value.replace(':','.'):'')})},0)})});
 </script>
 <script>if(location.hostname.endsWith('.netlify.app'))document.body.classList.add('nl')</script>
+<nav id="nav" aria-label="Menu" hidden>
+<button type="button" data-v="shift"><i>🕒</i><span>Shift</span></button>
+<button type="button" data-v="pasien"><i>🛏️</i><span>Pasien</span></button>
+<button type="button" data-v="tindakan"><i>📋</i><span>Tindakan</span></button>
+<button type="button" data-v="kirim"><i>📤</i><span>Kirim</span></button>
+<button type="button" data-v="rekap"><i>📊</i><span>Rekap</span></button>
+</nav>
+<script>
+(function(){
+var app=document.getElementById('app'),nav=document.getElementById('nav'),B=document.body;
+var P={'Shift':'shift','Jumlah pasien':'shift','Tempat tidur kosong':'shift','Rencana':'shift','Daftar pasien':'pasien','Rencana tindakan':'tindakan','Lain-lain':'tindakan','Pratinjau':'kirim','Riwayat bersama':'rekap','Rekap bulanan':'rekap'};
+app.querySelectorAll('section').forEach(function(s){s.dataset.hal=P[s.querySelector('h2').firstChild.textContent.trim()]||'shift'});
+window.lihat=function(v){B.dataset.v=v;app.querySelectorAll('section').forEach(function(s){s.classList.toggle('lain',s.dataset.hal!==v)});
+nav.querySelectorAll('button').forEach(function(b){b.setAttribute('aria-current',b.dataset.v===v?'page':'false')});scrollTo(0,0)};
+nav.addEventListener('click',function(e){var b=e.target.closest('button');if(b){document.getElementById('msg').textContent='';lihat(b.dataset.v)}});
+function cek(){var tutup=app.hidden;if(nav.hidden===tutup)return;nav.hidden=tutup;B.classList.toggle('masuk',!tutup);if(!tutup)lihat('shift')}
+new MutationObserver(cek).observe(app,{attributes:true,attributeFilter:['hidden']});lihat('shift');cek();
+})();
+</script>
 </body></html>
