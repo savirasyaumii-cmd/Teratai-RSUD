@@ -49,6 +49,7 @@ section{box-shadow:0 6px 20px rgba(80,20,50,.07)}
 #toreg{display:none!important}
 #amsg{margin-top:12px;font-size:14px;color:var(--warn)}
 @media (min-width:860px){#auth{grid-template-columns:1.1fr 1fr}.box{margin:auto;align-self:center}}
+details.pas{padding-top:0;padding-bottom:0}details.pas summary{list-style:none;cursor:pointer;padding:10px 26px 10px 0;position:relative}details.pas summary::-webkit-details-marker{display:none}details.pas summary b{display:block;overflow-wrap:anywhere}details.pas summary small{color:var(--mute)}details.pas summary::after{content:'▾';position:absolute;right:2px;top:50%;transform:translateY(-50%);color:var(--acc)}details.pas[open] summary::after{content:'▴'}details.pas[open]{padding-bottom:10px}
 </style></head><body>
 <button type="button" id="tema"></button>
 <script>
@@ -148,8 +149,9 @@ function sync(){const list=S.pasien||[];
   S.pulang=jml(p=>p.s==='Rencana pulang')}
  [...KAT.map(k=>k[0]),'hcu','pulang',...BED.map(b=>'e'+b[0])].forEach(k=>{const e=document.querySelector(`[data-k=${k}]`);if(e){e.readOnly=!!S.auto;e.value=S[k]}});
  $('pn').textContent=S.auto?`(${list.filter(p=>ada(p)&&p.k!=='bayi').length} ibu dirawat)`:''}
-function drawPas(){const pil=(i,f,v,o)=>`<select data-p="${i}" data-f="${f}">${o.map(([a,b])=>`<option value="${a}"${a===v?' selected':''}>${b}</option>`).join('')}</select>`;
- $('pas').innerHTML=(S.pasien||[]).map((p,i)=>`<div class="act"><label>Nama pasien ${i+1}<input data-p="${i}" data-f="n" value="${esc(p.n)}"></label><div class="g2" style="margin-top:8px"><label>Kategori${pil(i,'k',p.k,KAT)}</label><label>Tempat tidur${pil(i,'b',p.b,BED.map(b=>[b[0],b[1]]))}</label><label style="grid-column:1/-1">Status${pil(i,'s',p.s,STAT.map(x=>[x,x]))}</label></div><div class="row"><button data-delp="${i}">Hapus</button></div></div>`).join('')}
+function ring(p){const n=(a,v)=>(a.find(x=>x[0]===v)||[v,v])[1];return `${esc(n(KAT,p.k))} · ${esc(n(BED,p.b))} · ${esc(p.s)}`}
+function drawPas(buka){const pil=(i,f,v,o)=>`<select data-p="${i}" data-f="${f}">${o.map(([a,b])=>`<option value="${a}"${a===v?' selected':''}>${b}</option>`).join('')}</select>`;
+ $('pas').innerHTML=(S.pasien||[]).map((p,i)=>`<details class="act pas" name="pas"${i===buka?' open':''}><summary><b>${i+1}. <span class="pnm">${esc(p.n.trim()||'(belum ada nama)')}</span></b><small>${ring(p)}</small></summary><label>Nama pasien ${i+1}<input data-p="${i}" data-f="n" value="${esc(p.n)}"></label><div class="g2" style="margin-top:8px"><label>Kategori${pil(i,'k',p.k,KAT)}</label><label>Tempat tidur${pil(i,'b',p.b,BED.map(b=>[b[0],b[1]]))}</label><label style="grid-column:1/-1">Status${pil(i,'s',p.s,STAT.map(x=>[x,x]))}</label></div><div class="row"><button data-delp="${i}">Hapus</button></div></details>`).join('')}
 function calc(){const ibu=['obs','gin','onk','vk','tit'].reduce((a,k)=>a+num(S[k]),0),total=ibu+num(S.hcu),
  cap=BED.reduce((a,b)=>a+num(S['c'+b[0]]),0),kos=BED.reduce((a,b)=>a+num(S['e'+b[0]]),0),
  ward=cap-num(S.cHCU),bor=cap?(total/cap*100).toFixed(2).replace('.',','):'0';return{ibu,total,cap,kos,ward,bor}}
@@ -212,7 +214,7 @@ document.addEventListener('input',e=>{const d=e.target.dataset;if(d.k)S[d.k]=e.t
 let armed='';
 const twice=(key,t)=>{if(armed===key){armed='';return true}armed=key;say(t);return false};
 document.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
- if(b.id==='addp'){(S.pasien??=[]).push({n:'',k:'obs',b:'K1',s:'Dirawat'});S.auto=true;drawPas();update()}
+ if(b.id==='addp'){(S.pasien??=[]).push({n:'',k:'obs',b:'K1',s:'Dirawat'});S.auto=true;drawPas(S.pasien.length-1);update();$('pas').lastElementChild.querySelector('input').focus()}
  else if(d.delp){if(!twice('p'+d.delp,'Tekan Hapus sekali lagi. Untuk pasien pulang atau pindah, ubah statusnya saja.'))return;S.pasien.splice(d.delp,1);drawPas();update()}
  else if(b.id==='add'){S.acts.push({n:'',t:'',d:'',k:''});drawActs();update()}
  else if(d.del){S.acts.splice(d.del,1);drawActs();update()}
@@ -287,4 +289,9 @@ if(C.firebase?.apiKey){const v='https://www.gstatic.com/firebasejs/10.12.2/fireb
  A=auth;F=fs;const fb=app.initializeApp(C.firebase);AU=A.getAuth(fb);AU.languageCode='id';DB=F.getFirestore(fb);
  A.onAuthStateChanged(AU,u=>{clearInterval(jeda);if(u)enter(u);else{unsub?.();unsub=null;if(user){localStorage.removeItem('teratai-draft');user=null;$('walink').hidden=true}show(false)}})}
 else tell('Aplikasi belum diatur. Isi config.js sesuai panduan.');
-</script></body></html>
+</script><script>
+['input','change'].forEach(function(ev){document.getElementById('pas').addEventListener(ev,function(){setTimeout(function(){
+document.querySelectorAll('#pas details').forEach(function(d){var v=function(f){return d.querySelector('[data-f='+f+']')},t=function(f){var e=v(f);return e.options[e.selectedIndex].text};
+d.querySelector('.pnm').textContent=v('n').value.trim()||'(belum ada nama)';d.querySelector('small').textContent=t('k')+' · '+t('b')+' · '+t('s')})},0)})});
+</script>
+</body></html>
