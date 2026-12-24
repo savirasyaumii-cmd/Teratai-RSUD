@@ -3,7 +3,12 @@
 <title>Laporan Dinas Teratai</title>
 <style>
 :root{--grad:linear-gradient(135deg,#7d1f4b,#c2477a 55%,#f08fa8);--bg:#f6f2f4;--card:#fff;--ink:#2a1f26;--mute:#776a72;--line:#e3d8de;--acc:#a3305f;--on:#fff;--warn:#9a5b00}
-@media (prefers-color-scheme:dark){:root{--bg:#171215;--card:#221b1f;--ink:#f1e8ed;--mute:#a99ba3;--line:#3b3036;--acc:#e06c9c;--on:#1b0d13;--warn:#f0b45a}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#171215;--card:#221b1f;--ink:#f1e8ed;--mute:#a99ba3;--line:#3b3036;--acc:#e06c9c;--on:#1b0d13;--warn:#f0b45a;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#171215;--card:#221b1f;--ink:#f1e8ed;--mute:#a99ba3;--line:#3b3036;--acc:#e06c9c;--on:#1b0d13;--warn:#f0b45a;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+.top #tema{position:static;margin-left:auto;margin-right:8px;flex:none;background:#ffffff26;border-color:#fff8;box-shadow:none}
+#tema{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top));z-index:99;width:42px;height:42px;padding:0;border-radius:50%;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:21px;line-height:1;box-shadow:0 2px 10px #0003;cursor:pointer}
+@media print{#tema{display:none}}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
 main{max-width:640px;margin:auto;padding:14px 14px 150px}
@@ -45,6 +50,19 @@ section{box-shadow:0 6px 20px rgba(80,20,50,.07)}
 #amsg{margin-top:12px;font-size:14px;color:var(--warn)}
 @media (min-width:860px){#auth{grid-template-columns:1.1fr 1fr}.box{margin:auto;align-self:center}}
 </style></head><body>
+<button type="button" id="tema"></button>
+<script>
+(function(){
+var h=document.documentElement,b=document.getElementById('tema'),m=matchMedia('(prefers-color-scheme:dark)');
+function gelap(){var t=h.getAttribute('data-theme');return t?t=='dark':m.matches}
+function ikon(){b.textContent=gelap()?'\u2600\uFE0F':'\uD83C\uDF19';b.setAttribute('aria-label',gelap()?'Ganti ke terang':'Ganti ke gelap')}
+try{var t=localStorage.getItem('tema');if(t)h.setAttribute('data-theme',t)}catch(e){}
+b.onclick=function(){var t=gelap()?'light':'dark';h.setAttribute('data-theme',t);try{localStorage.setItem('tema',t)}catch(e){}ikon()};
+m.addEventListener('change',ikon);ikon();
+function letak(){var app=document.getElementById('app');var o=document.getElementById('out_');if(!app.hidden&&o)o.before(b);else if(b.parentNode!==document.body)document.body.prepend(b)}
+document.addEventListener('DOMContentLoaded',function(){new MutationObserver(letak).observe(document.getElementById('app'),{attributes:true,attributeFilter:['hidden']});letak()});
+})();
+</script>
 <div id="auth">
 <div class="hero"><div class="logo">🪷</div><h1>Teratai</h1><p>Laporan dinas tiap shift, rapi dan cepat.</p></div>
 <form class="box" id="form" novalidate>
